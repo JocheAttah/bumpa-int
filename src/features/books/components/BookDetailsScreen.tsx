@@ -5,6 +5,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { BookDetailsSkeleton } from './BookDetailsSkeleton';
 import { ReviewsSection } from './ReviewsSection';
 import { useBookDetails } from '@/features/books/hooks/useBookDetails';
+import { AddToCartControl } from '@/features/cart';
 import { ErrorState, Price, Screen, Text } from '@/shared/components';
 import { colors, radius, spacing } from '@/shared/theme';
 
@@ -71,6 +72,10 @@ export function BookDetailsScreen({ id }: BookDetailsScreenProps) {
           </Text>
         </View>
 
+        <View style={styles.addToCart}>
+          <AddToCartControl book={book} disabled={!book.inStock} />
+        </View>
+
         <Text style={styles.description}>{book.description}</Text>
 
         <View style={styles.metaRow}>
@@ -115,6 +120,9 @@ const styles = StyleSheet.create({
   },
   centered: {
     textAlign: 'center',
+  },
+  addToCart: {
+    marginTop: spacing.xl,
   },
   description: {
     marginTop: spacing.xl,

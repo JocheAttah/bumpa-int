@@ -9,6 +9,12 @@ module.exports = defineConfig([
     ignores: ['dist/*', '.expo/*', 'coverage/*', 'node_modules/*'],
   },
   {
+    files: ['jest.setup.js'],
+    languageOptions: {
+      globals: { jest: 'readonly', require: 'readonly' },
+    },
+  },
+  {
     files: ['**/*.ts', '**/*.tsx'],
     rules: {
       '@typescript-eslint/no-explicit-any': 'error',

@@ -3,6 +3,7 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 
+import { CartButton } from '@/features/cart';
 import { createQueryClient } from '@/shared/services/query';
 
 export default function RootLayout() {
@@ -15,10 +16,13 @@ export default function RootLayout() {
       <Stack
         screenOptions={{
           headerShadowVisible: false,
+          headerRight: () => <CartButton />,
         }}
       >
         <Stack.Screen name="index" options={{ title: 'The Book Nook' }} />
         <Stack.Screen name="book/[id]" options={{ title: '' }} />
+        <Stack.Screen name="cart" options={{ title: 'Your Cart', headerRight: () => null }} />
+        <Stack.Screen name="checkout" options={{ title: 'Checkout', headerRight: () => null }} />
       </Stack>
     </QueryClientProvider>
   );

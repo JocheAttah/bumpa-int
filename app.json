@@ -26,6 +26,6 @@
     "experiments": {
       "typedRoutes": true
     },
-    "plugins": ["expo-router", "expo-image"]
+    "plugins": ["expo-router", "expo-image", "expo-font", "expo-asset"]
   }
 }

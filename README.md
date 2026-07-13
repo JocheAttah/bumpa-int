@@ -9,7 +9,7 @@ A production-quality mobile bookstore app built with Expo and React Native. Cust
 - 📖 Browse books — 2-column grid, infinite scrolling, pull-to-refresh, skeleton loading ✅
 - 🔍 Debounced search across titles and authors, with empty + error states ✅
 - 📄 Book details — prefetched on tap, skeleton loading, error + retry, reviews, deep-linkable ✅
-- 🛒 Persistent shopping cart with quantity management _(planned — Phase 6)_
+- 🛒 Persistent cart — quantity stepper, line totals, live header badge, survives restarts ✅
 - 💳 Mock checkout with form validation _(planned — Phase 7)_
 - ✨ Subtle animations (fly-to-cart, badge, quantity transitions) _(planned — Phase 8)_
 
@@ -64,15 +64,18 @@ src/
 
 ## Tech Stack
 
-| Dependency          | Why                                                                                            |
-| ------------------- | ---------------------------------------------------------------------------------------------- |
-| Expo SDK 57         | Managed workflow, OTA-ready, best-in-class RN DX                                               |
-| TypeScript (strict) | Catch errors at compile time; `noUncheckedIndexedAccess` for safer data                        |
-| Expo Router         | File-based, typed routes; deep linking for free                                                |
-| axios               | Interceptors for error normalization + the adapter seam that powers the mock backend (ADR-007) |
-| TanStack Query v5   | Server-state caching, request deduping, retries, infinite pagination (ADR-008)                 |
-| @shopify/flash-list | Cell recycling instead of unmount/remount — built for large image-heavy lists (ADR-009)        |
-| expo-image          | Memory+disk caching, blurhash placeholders, `recyclingKey` for recycled cells (ADR-009)        |
+| Dependency          | Why                                                                                              |
+| ------------------- | ------------------------------------------------------------------------------------------------ |
+| Expo SDK 57         | Managed workflow, OTA-ready, best-in-class RN DX                                                 |
+| TypeScript (strict) | Catch errors at compile time; `noUncheckedIndexedAccess` for safer data                          |
+| Expo Router         | File-based, typed routes; deep linking for free                                                  |
+| axios               | Interceptors for error normalization + the adapter seam that powers the mock backend (ADR-007)   |
+| TanStack Query v5   | Server-state caching, request deduping, retries, infinite pagination (ADR-008)                   |
+| @shopify/flash-list | Cell recycling instead of unmount/remount — built for large image-heavy lists (ADR-009)          |
+| expo-image          | Memory+disk caching, blurhash placeholders, `recyclingKey` for recycled cells (ADR-009)          |
+| zustand             | Client-state store for the cart — minimal API, selector-based subscriptions (ADR-008, ADR-011)   |
+| react-native-mmkv   | Fast synchronous persistence in dev builds; auto-falls back to AsyncStorage in Expo Go (ADR-011) |
+| @expo/vector-icons  | Cart / trash / stepper iconography; bundled with Expo Go                                         |
 
 _(This table grows as phases add dependencies — every addition is justified here and in DECISIONS.md.)_
 
@@ -90,6 +93,15 @@ Going live later means pointing `baseURL` at a real service and deleting one `ad
 ### On the `useEffect` requirement
 
 The assessment asks for "proper use of `useEffect`" on the Book Details screen. This app's position (ADR-010): `useQuery` **is** the proper modern implementation of that lifecycle — fetch on mount, loading/error/success state machine, retries, and abort-signal cancellation on unmount, without the race conditions a hand-rolled `useEffect` fetch invites. Genuine effects (with correct cleanup) live where effects belong: the `Skeleton` animation loop and the `useDebouncedValue` timer.
+
+## State Management
+
+Two kinds of state, two tools (ADR-008):
+
+- **Server state** (books) — TanStack Query: caching, deduping, retries, infinite pagination, prefetching.
+- **Client state** (cart) — Zustand: `items` + actions in the store, **all derived values in selectors** (`selectItemCount`, `selectSubtotalMinor`) so totals recompute from source-of-truth items and components only re-render when their subscribed primitive changes.
+
+The cart persists through a **storage seam** (ADR-011): MMKV when the native module exists (dev builds), AsyncStorage otherwise (**Expo Go — so the app runs for reviewers without a native build**), chosen at runtime in one 30-line file. Money stays in integer cents from API to subtotal (ADR-006).
 
 ## Design System
 

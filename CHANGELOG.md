@@ -2,6 +2,23 @@
 
 All notable changes to this project are documented here, grouped by development phase. Entries follow [Conventional Commits](https://www.conventionalcommits.org/) style.
 
+## Phase 6 — Shopping Cart (2026-07-13)
+
+### Added
+
+- **feat:** Zustand cart store — add / remove / increment / decrement (clamped at 1) / clear, persisted via `zustand/persist`
+- **feat:** persistence seam (`appStorage`) — MMKV in dev builds, automatic AsyncStorage fallback in Expo Go / web / Jest (ADR-011)
+- **feat:** derived selectors — `selectItemCount`, `selectSubtotalMinor` (integer cents), `selectQuantityById`; components subscribe to primitives to minimize re-renders
+- **feat:** cart UI — `CartScreen` (FlatList — deliberately not FlashList for a handful of rows), `CartItemRow` with line totals, shared `QuantityStepper`, `CartSummary`, header `CartButton` with live badge
+- **feat:** `AddToCartControl` on book details — morphs into a stepper once in cart; out-of-stock books get a disabled button
+- **feat:** `/cart` route; `/checkout` stub for Phase 7
+- **test:** 22 new tests — store actions/selectors/persistence+rehydration (isolated stores via factory), cart screen totals/removal/empty state, add-to-cart morph, badge updates
+- **docs:** ADR-011 (persistence seam and cart modeling)
+
+### Dependencies
+
+- **chore:** add `zustand`, `react-native-mmkv`, `@react-native-async-storage/async-storage`, `@expo/vector-icons` (+ `expo-font`/`expo-asset` peers)
+
 ## Phase 5 — Book Details (2026-07-13)
 
 ### Added
