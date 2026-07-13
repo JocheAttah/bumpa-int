@@ -1,0 +1,112 @@
+# The Book Nook 📚
+
+A production-quality mobile bookstore app built with Expo and React Native. Customers can browse and search the store's inventory, view book details, manage a shopping cart, and check out with a mock payment flow.
+
+> Built as a technical assessment. The emphasis is on engineering judgment: architecture, state management, performance, testing, and developer experience — not on library count.
+
+## Features
+
+- 📖 Browse books with infinite scrolling and pull-to-refresh _(planned — Phase 4)_
+- 🔍 Search the inventory _(planned — Phase 4)_
+- 📄 Book details with loading / error / retry states _(planned — Phase 5)_
+- 🛒 Persistent shopping cart with quantity management _(planned — Phase 6)_
+- 💳 Mock checkout with form validation _(planned — Phase 7)_
+- ✨ Subtle animations (fly-to-cart, badge, quantity transitions) _(planned — Phase 8)_
+
+## Getting Started
+
+### Prerequisites
+
+- **Node.js ≥ 22.13** (Expo SDK 57 requirement). An `.nvmrc` is included — run `nvm use`.
+- iOS Simulator (Xcode) or Android Emulator, or a device with Expo Go.
+
+### Install & Run
+
+```bash
+nvm use            # picks up Node 22 from .nvmrc
+npm install
+npx expo start
+```
+
+Press `i` for iOS simulator, `a` for Android emulator, or scan the QR code with Expo Go.
+
+### Scripts
+
+| Script              | Purpose                         |
+| ------------------- | ------------------------------- |
+| `npm start`         | Start the Metro dev server      |
+| `npm test`          | Run the Jest test suite         |
+| `npm run lint`      | ESLint over the project         |
+| `npm run typecheck` | TypeScript `--noEmit` check     |
+| `npm run format`    | Prettier write over the project |
+
+## Architecture
+
+The project uses a **feature-based architecture**: code is grouped by business domain (books, cart, checkout), not by technical role. Each feature owns its API calls, components, hooks, and types. Cross-cutting concerns live in `src/shared`.
+
+```
+src/
+  app/            # Expo Router routes — thin route files only; screens live in features
+  features/       # One folder per business domain
+    books/        #   api/ components/ hooks/ types/
+    cart/         #   store/ components/ hooks/
+    checkout/     #   components/ hooks/ schema/
+  shared/         # Cross-cutting, feature-agnostic code
+    components/   #   UI primitives (design system)
+    hooks/        #   Generic hooks
+    services/     #   HTTP client, storage adapters
+    theme/        #   Colors, spacing, typography tokens
+    utils/        #   Pure utilities
+    constants/    #   App-wide constants
+```
+
+**Why feature-based?** Screens change together with their data and state logic. Grouping by domain keeps related code close (high cohesion), makes features deletable/movable as units, and scales to a growing team without merge collisions in giant shared folders. Route files under `src/app` stay thin (import + export a screen) so navigation structure and business UI remain decoupled — see [DECISIONS.md](./DECISIONS.md).
+
+## Tech Stack
+
+| Dependency          | Why                                                                     |
+| ------------------- | ----------------------------------------------------------------------- |
+| Expo SDK 57         | Managed workflow, OTA-ready, best-in-class RN DX                        |
+| TypeScript (strict) | Catch errors at compile time; `noUncheckedIndexedAccess` for safer data |
+| Expo Router         | File-based, typed routes; deep linking for free                         |
+
+_(This table grows as phases add dependencies — every addition is justified here and in DECISIONS.md.)_
+
+## Design System
+
+`src/shared/theme` holds semantic tokens (colors, 4pt spacing scale, type ramp, radii); `src/shared/components` holds the primitives that consume them:
+
+- **`Text`** — variant (`heading`/`title`/`body`/`bodySmall`/`caption`/`button`) + color token API; screens never hard-code font sizes or hex values.
+- **`Button`** — primary/secondary/ghost variants, loading + disabled states, 48pt minimum touch target, `accessibilityRole`/`State` wired.
+- **`Screen`** — safe-area-aware page wrapper.
+- **`Skeleton`** — pulsing loading placeholder (core `Animated`, native driver — no extra dependency for a passive opacity loop).
+- **`Price`** — the single way money is displayed. Takes **integer minor units** (`amount={1299}` → `$12.99`); float math never touches prices (see ADR-006). Memoized for list rows.
+
+No styling library (NativeWind/Tamagui/styled-components) — plain typed tokens + `StyleSheet` give zero runtime cost and full type safety at this app's scale (see ADR-005).
+
+## Testing
+
+- **Jest** with the `jest-expo` preset, **React Native Testing Library** for component tests.
+- Philosophy: test behavior users observe (rendered output, interactions), not implementation details.
+- Note: RNTL v14 `render`/`renderHook` are **async** (React 19 concurrent rendering) — always `await render(...)`.
+- Run with `npm test`. Coverage focuses on meaningful confidence: store logic, API layer, price math, checkout validation, and state-dependent UI (loading / error / empty / success).
+
+## Code Quality
+
+- ESLint (`eslint-config-expo` flat config) + Prettier, integrated via `eslint-config-prettier`.
+- Husky pre-commit hook runs `lint-staged` (ESLint fix + Prettier on staged files only — fast commits).
+- Path alias `@/*` → `src/*` to avoid brittle relative imports.
+
+## Documentation
+
+- [CHANGELOG.md](./CHANGELOG.md) — per-phase change history (Conventional Commit style)
+- [DECISIONS.md](./DECISIONS.md) — Architecture Decision Records
+- [TODO.md](./TODO.md) — intentional backlog (not unfinished requirements)
+
+## Screenshots
+
+_Coming after the UI phases._
+
+| Browse | Details | Cart  | Checkout |
+| ------ | ------- | ----- | -------- |
+| _TBD_  | _TBD_   | _TBD_ | _TBD_    |

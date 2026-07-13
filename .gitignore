@@ -39,3 +39,9 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# local agent/tooling config
+.claude/
+
+# npm is the package manager of record
+bun.lock
