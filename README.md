@@ -6,8 +6,8 @@ A production-quality mobile bookstore app built with Expo and React Native. Cust
 
 ## Features
 
-- 📖 Browse books with infinite scrolling and pull-to-refresh _(planned — Phase 4)_
-- 🔍 Search the inventory _(planned — Phase 4)_
+- 📖 Browse books — 2-column grid, infinite scrolling, pull-to-refresh, skeleton loading ✅
+- 🔍 Debounced search across titles and authors, with empty + error states ✅
 - 📄 Book details with loading / error / retry states _(planned — Phase 5)_
 - 🛒 Persistent shopping cart with quantity management _(planned — Phase 6)_
 - 💳 Mock checkout with form validation _(planned — Phase 7)_
@@ -71,6 +71,8 @@ src/
 | Expo Router         | File-based, typed routes; deep linking for free                                                |
 | axios               | Interceptors for error normalization + the adapter seam that powers the mock backend (ADR-007) |
 | TanStack Query v5   | Server-state caching, request deduping, retries, infinite pagination (ADR-008)                 |
+| @shopify/flash-list | Cell recycling instead of unmount/remount — built for large image-heavy lists (ADR-009)        |
+| expo-image          | Memory+disk caching, blurhash placeholders, `recyclingKey` for recycled cells (ADR-009)        |
 
 _(This table grows as phases add dependencies — every addition is justified here and in DECISIONS.md.)_
 

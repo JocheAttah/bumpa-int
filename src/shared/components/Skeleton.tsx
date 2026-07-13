@@ -1,11 +1,5 @@
-import { useEffect } from 'react';
-import {
-  Animated,
-  useAnimatedValue,
-  type DimensionValue,
-  type StyleProp,
-  type ViewStyle,
-} from 'react-native';
+import { useEffect, useState } from 'react';
+import { Animated, type DimensionValue, type StyleProp, type ViewStyle } from 'react-native';
 
 import { colors, radius } from '@/shared/theme';
 
@@ -27,7 +21,9 @@ export function Skeleton({
   borderRadius = radius.sm,
   style,
 }: SkeletonProps) {
-  const opacity = useAnimatedValue(0.5);
+  // lazy useState (not useRef.current, which the react-hooks/refs rule forbids;
+  // not RN's useAnimatedValue, which react-native-web doesn't export)
+  const [opacity] = useState(() => new Animated.Value(0.5));
 
   useEffect(() => {
     const pulse = Animated.loop(

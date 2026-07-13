@@ -18,6 +18,7 @@ export default function RootLayout() {
         }}
       >
         <Stack.Screen name="index" options={{ title: 'The Book Nook' }} />
+        <Stack.Screen name="book/[id]" options={{ title: '' }} />
       </Stack>
     </QueryClientProvider>
   );

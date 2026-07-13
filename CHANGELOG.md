@@ -2,6 +2,26 @@
 
 All notable changes to this project are documented here, grouped by development phase. Entries follow [Conventional Commits](https://www.conventionalcommits.org/) style.
 
+## Phase 4 — Books Listing (2026-07-13)
+
+### Added
+
+- **feat:** books listing screen — 2-column FlashList grid, debounced (300ms) search, infinite scroll with guarded `onEndReached`, pull-to-refresh
+- **feat:** `BookCard` (memoized, expo-image cover with blurhash placeholder + `recyclingKey`), `BooksGridSkeleton`, `BooksSearchBar`, `BooksListFooter` (spinner / inline "tap to retry" when a page fails)
+- **feat:** reusable `ErrorState` / `EmptyState` shared components; `useDebouncedValue` shared hook; `useBooksList` feature hook (screens stay presentational)
+- **feat:** `/book/[id]` route stub (full screen lands in Phase 5)
+- **test:** 8 new tests — debounce timing (fake timers), BookCard behavior, full-screen states (skeleton→data, search filter + empty state, error→retry recovery, navigation)
+- **docs:** ADR-009 (FlashList + expo-image for list performance)
+
+### Fixed
+
+- **fix:** `Skeleton` crashed on web — react-native-web 0.21 doesn't export `useAnimatedValue`; replaced with a lazy `useState` initializer (portable, lint-clean)
+- **chore:** removed stray `bun.lock` that made `npx expo install` silently use bun and leave `package-lock.json` stale
+
+### Dependencies
+
+- **chore:** add `@shopify/flash-list` (cell recycling for large catalogues) and `expo-image` (disk/memory caching, blurhash placeholders, recycling-aware)
+
 ## Phase 3 — API Layer (2026-07-13)
 
 ### Added

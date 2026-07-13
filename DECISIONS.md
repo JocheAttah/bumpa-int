@@ -180,3 +180,32 @@ Query definitions live in `features/books/api/queries.ts` using `queryOptions`/`
 ### Tradeoffs
 
 Two state libraries instead of one — justified because the alternative is reimplementing half of one library inside the other. The boundary is crisp: if the backend owns it, it's a query; if the device owns it, it's the store.
+
+---
+
+## ADR-009: FlashList + expo-image for the catalogue grid
+
+**Date:** 2026-07-13 · **Status:** Accepted
+
+### Context
+
+The assessment explicitly calls out large datasets ("the bookstore's API may return large sets of book data") and image-heavy rows. The catalogue is 120 items today and unbounded by design.
+
+### Options considered
+
+1. **FlatList + RN `Image`** — works, but FlatList unmounts/remounts cells while scrolling (blank-cell flashes, GC churn) and core `Image` has no disk cache on Android without extra config.
+2. **FlashList + expo-image** — FlashList _recycles_ cells instead of recreating them; expo-image brings memory+disk caching, blurhash placeholders, fade-in transitions, and `recyclingKey` (purpose-built to reset state in recycled cells).
+
+### Decision
+
+Option 2. Supporting choices:
+
+- `BookCard` is memoized — when a new page appends, the data array identity changes but existing rows' props don't, so recycled cells skip re-render.
+- Search is debounced 300ms before it becomes a query key: keystrokes never hit the network, and each settled term is its own cache entry (returning to a previous term renders instantly from cache).
+- `onEndReached` is guarded (`hasNextPage && !isFetchingNextPage`) because FlashList fires it repeatedly while the footer is visible.
+- A failed _next-page_ fetch shows an inline footer retry rather than blowing away the list the user already has — pagination errors and initial-load errors are different UX problems.
+
+### Tradeoffs
+
+- Two dependencies added — both are the de-facto standard for exactly this problem, and both are Expo-SDK-pinned via `npx expo install`.
+- FlashList's web support is younger than native; the web preview is a development convenience, not a target platform.
