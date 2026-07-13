@@ -266,3 +266,33 @@ Option 3 (`src/shared/services/storage/appStorage.ts`). Dev builds get MMKV; Exp
 
 - `react-native-mmkv` ships in `package.json` but is dead weight under Expo Go (a few KB of never-executed JS) — the price of being fast in dev builds _and_ runnable in Expo Go.
 - The try/require seam is a small piece of runtime cleverness; it is confined to one 30-line file with a comment explaining why it exists.
+
+---
+
+## ADR-012: Checkout — React Hook Form with pure validators, no schema library
+
+**Date:** 2026-07-13 · **Status:** Accepted
+
+### Context
+
+Checkout needs a validated form (name, email, card, expiry, CVC) with loading / success / failure states. The common pairing is RHF + zod via `@hookform/resolvers`.
+
+### Options considered
+
+1. **RHF + zod** — schema as single source of truth and inferred types; two extra dependencies for a five-field form.
+2. **RHF + pure validator functions** — Luhn check, expiry parsing, email pattern as plain functions in `checkout/utils/validation.ts`; RHF `validate` rules call them.
+
+### Decision
+
+Option 2. The validators are the actual complexity (Luhn checksum, "card expires at end of printed month", input masks) and as pure functions they are unit-tested directly — 20+ cases without rendering a single component. zod would wrap, not replace, that logic. If the app grew to many forms, revisit.
+
+Supporting decisions:
+
+- **Payment is a real POST** through the mock adapter (`POST /checkout`) driven by `useMutation` — loading (`isPending`), failure (`isError`), success states come from the mutation, not hand-rolled flags. HTTP 402 maps to a typed `PAYMENT_DECLINED` error (non-retryable, user-presentable message).
+- **Stripe-convention test cards**: any Luhn-valid number pays; numbers ending `0002` decline. The form hints this, making the failure state deliberately demonstrable.
+- **The screen owns the mutation, not the form.** Success clears the cart, which unmounts the form; React Query drops `mutate`-level callbacks on unmount, so success state held in the form would be lost. Caught by the screen-level test; fixed by lifting ownership. The cart clears only on confirmed success — a declined card never eats the basket.
+- Input masks (`4242 4242…`, `MM/YY`) are pure formatters applied in `onChangeText` — also directly unit-tested.
+
+### Tradeoffs
+
+Five `rules` objects inline in the form instead of one schema — acceptable at this size, and the domain logic already lives in one named, tested module.

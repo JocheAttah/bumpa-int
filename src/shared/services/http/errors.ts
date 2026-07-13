@@ -1,11 +1,13 @@
 import { isAxiosError } from 'axios';
 
-export type ApiErrorCode = 'NETWORK' | 'TIMEOUT' | 'NOT_FOUND' | 'SERVER' | 'CANCELED' | 'UNKNOWN';
+export type ApiErrorCode =
+  'NETWORK' | 'TIMEOUT' | 'NOT_FOUND' | 'PAYMENT_DECLINED' | 'SERVER' | 'CANCELED' | 'UNKNOWN';
 
 const USER_MESSAGES: Record<ApiErrorCode, string> = {
   NETWORK: 'You appear to be offline. Check your connection and try again.',
   TIMEOUT: 'The request took too long. Please try again.',
   NOT_FOUND: 'We couldn’t find what you were looking for.',
+  PAYMENT_DECLINED: 'Your card was declined. Please check the details or try a different card.',
   SERVER: 'Something went wrong on our side. Please try again.',
   CANCELED: 'The request was canceled.',
   UNKNOWN: 'Something unexpected went wrong. Please try again.',
@@ -43,6 +45,9 @@ export function toApiError(error: unknown): ApiError {
     }
     if (status === 404) {
       return new ApiError('NOT_FOUND', { status, cause: error });
+    }
+    if (status === 402) {
+      return new ApiError('PAYMENT_DECLINED', { status, cause: error });
     }
     if (status !== undefined && status >= 500) {
       return new ApiError('SERVER', { status, cause: error });

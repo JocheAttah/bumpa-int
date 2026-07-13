@@ -14,6 +14,7 @@ export const colors = {
   primaryPressed: '#7C2D12',
   primaryMuted: '#FFEDD5',
   danger: '#DC2626',
+  dangerMuted: '#FEE2E2',
   success: '#16A34A',
   skeleton: '#E7E5E4',
 } as const;

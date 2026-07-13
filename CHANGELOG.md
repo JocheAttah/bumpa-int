@@ -2,6 +2,21 @@
 
 All notable changes to this project are documented here, grouped by development phase. Entries follow [Conventional Commits](https://www.conventionalcommits.org/) style.
 
+## Phase 7 — Checkout (2026-07-13)
+
+### Added
+
+- **feat:** checkout flow — React Hook Form (name, email, card, expiry, CVC) with pure validators (Luhn, end-of-month expiry, email) and input masks; `mode: 'onTouched'`
+- **feat:** mock payment — `POST /checkout` through the axios adapter; Stripe-style test cards (any Luhn-valid pays, `…0002` declines with HTTP 402 → typed `PAYMENT_DECLINED`)
+- **feat:** `useMutation`-driven states — `Pay $X.XX` button with spinner, error banner on decline (form + cart preserved), order confirmation with order id; cart cleared only on success
+- **feat:** empty-cart guard on `/checkout`; keyboard-avoiding scroll layout
+- **test:** 30 new tests — validators/formatters, payment API (success + decline taxonomy), full screen flows (guard, summary totals, blocked invalid submit, success clears cart, decline preserves everything)
+- **docs:** ADR-012 (RHF + pure validators; screen owns the mutation)
+
+### Fixed
+
+- **fix:** success state lived in the form, which unmounts when the cart clears (React Query drops mutate-callbacks on unmount) — mutation ownership lifted to the screen
+
 ## Phase 6 — Shopping Cart (2026-07-13)
 
 ### Added

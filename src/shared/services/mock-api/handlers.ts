@@ -67,6 +67,29 @@ function getBook(id: string): MockResponse {
   return { status: 200, data: book };
 }
 
+/** Stripe-convention test card: any Luhn-valid number pays, except ones ending 0002. */
+const DECLINED_SUFFIX = '0002';
+
+function checkout(body: unknown): MockResponse {
+  const cardNumber =
+    typeof body === 'object' && body !== null && 'cardNumber' in body
+      ? String((body as { cardNumber: unknown }).cardNumber)
+      : '';
+  const digits = cardNumber.replace(/\D/g, '');
+
+  if (digits.endsWith(DECLINED_SUFFIX)) {
+    return { status: 402, data: { message: 'Card declined' } };
+  }
+
+  return {
+    status: 200,
+    data: {
+      orderId: `ORD-${Date.now().toString(36).toUpperCase()}`,
+      status: 'paid',
+    },
+  };
+}
+
 /**
  * Route table for the fake backend. Paths mirror what a real REST service
  * would expose so the app-side API layer stays production-shaped.
@@ -75,6 +98,7 @@ export function handleRequest(
   method: string,
   path: string,
   params: Record<string, string>,
+  body?: unknown,
 ): MockResponse {
   if (method === 'GET' && path === '/books') {
     return listBooks(params);
@@ -83,6 +107,10 @@ export function handleRequest(
   const detailMatch = method === 'GET' ? path.match(/^\/books\/([^/]+)$/) : null;
   if (detailMatch?.[1]) {
     return getBook(detailMatch[1]);
+  }
+
+  if (method === 'POST' && path === '/checkout') {
+    return checkout(body);
   }
 
   return { status: 404, data: { message: `No route for ${method} ${path}` } };

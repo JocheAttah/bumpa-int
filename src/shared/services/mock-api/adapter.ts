@@ -42,7 +42,9 @@ export async function mockApiAdapter(config: InternalAxiosRequestConfig): Promis
 
   const method = (config.method ?? 'get').toUpperCase();
   const path = (config.url ?? '/').split('?')[0] ?? '/';
-  const { status, data } = handleRequest(method, path, normalizeParams(config.params));
+  // axios serializes JSON bodies to a string before the adapter runs
+  const body = typeof config.data === 'string' ? JSON.parse(config.data) : config.data;
+  const { status, data } = handleRequest(method, path, normalizeParams(config.params), body);
 
   const response: AxiosResponse = {
     data,
