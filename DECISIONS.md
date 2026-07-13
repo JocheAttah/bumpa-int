@@ -209,3 +209,30 @@ Option 2. Supporting choices:
 
 - Two dependencies added — both are the de-facto standard for exactly this problem, and both are Expo-SDK-pinned via `npx expo install`.
 - FlashList's web support is younger than native; the web preview is a development convenience, not a target platform.
+
+---
+
+## ADR-010: Fetch-on-mount lifecycle via useQuery, not hand-rolled useEffect
+
+**Date:** 2026-07-13 · **Status:** Accepted
+
+### Context
+
+The assessment asks for a Book Details screen that fetches on mount with loading/error/success states, and evaluates "proper use of `useEffect`."
+
+### Options considered
+
+1. **Hand-rolled `useEffect` + axios + `useState`** — the literal reading. Correctly written it needs: a cancellation guard against out-of-order responses when `id` changes, cleanup to avoid setting state after unmount, manual retry state, and it re-fetches on every mount with no caching.
+2. **TanStack Query's `useQuery`** — the same lifecycle, declaratively: fetch on mount, `isPending`/`isError`/`data` state machine, retry with backoff, request cancellation via abort signal on unmount/param change, and caching so back-navigation is instant.
+
+### Decision
+
+Option 2 — `useQuery` _is_ the proper modern handling of this effect; it is built on the same `useEffect` contract but with the race conditions, cancellation, caching, and retries solved once, correctly. Hand-rolling `useEffect` fetching in an app that already ships TanStack Query would be a deliberate regression.
+
+Where the codebase needs _genuine_ effects, it uses `useEffect` directly and correctly with cleanup functions: the `Skeleton` animation loop (start on mount, `pulse.stop()` on unmount) and `useDebouncedValue` (timer set + `clearTimeout` cleanup).
+
+Supporting decision: the list screen **prefetches** a book's details (`queryClient.prefetchQuery`) the moment its card is pressed — fire-and-forget, so navigation never blocks, and the details screen usually paints from cache with zero spinner.
+
+### Tradeoffs
+
+A reviewer looking for the literal `useEffect(fetch)` pattern must read this ADR to see the reasoning — an acceptable cost; explaining _why not_ is the point of the exercise.

@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented here, grouped by development phase. Entries follow [Conventional Commits](https://www.conventionalcommits.org/) style.
 
+## Phase 5 — Book Details (2026-07-13)
+
+### Added
+
+- **feat:** book details screen — cover, title/author/genre, rating, price, stock badge, description, pages/year/ISBN meta card, reviews section; dynamic navigation title from fetched data
+- **feat:** details prefetch on card press (`queryClient.prefetchQuery`) — details usually render instantly from cache
+- **feat:** `/book/[id]` route wired (deep-linkable); malformed-link guard
+- **feat:** `BookDetailsSkeleton`, `ReviewsSection`; loading / error+retry / not-found states via shared components
+- **test:** 4 new tests — skeleton→success (full content), error→retry recovery, 404 message, prefetch lands in cache on card press
+- **docs:** ADR-010 (useQuery vs hand-rolled useEffect for fetch-on-mount — the assessment's lifecycle requirement, addressed explicitly)
+
 ## Phase 4 — Books Listing (2026-07-13)
 
 ### Added

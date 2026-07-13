@@ -1,14 +1,14 @@
 import { useLocalSearchParams } from 'expo-router';
 
-import { EmptyState, Screen } from '@/shared/components';
+import { BookDetailsScreen } from '@/features/books/components/BookDetailsScreen';
 
-/** Placeholder — the full details screen lands in Phase 5. */
 export default function BookDetailsRoute() {
   const { id } = useLocalSearchParams<{ id: string }>();
 
-  return (
-    <Screen>
-      <EmptyState title="Book details" subtitle={`Coming in Phase 5 (book ${id})`} />
-    </Screen>
-  );
+  // Typed routes guarantee `id` for in-app navigation; guard for malformed deep links.
+  if (!id) {
+    return null;
+  }
+
+  return <BookDetailsScreen id={id} />;
 }

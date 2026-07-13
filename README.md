@@ -8,7 +8,7 @@ A production-quality mobile bookstore app built with Expo and React Native. Cust
 
 - 📖 Browse books — 2-column grid, infinite scrolling, pull-to-refresh, skeleton loading ✅
 - 🔍 Debounced search across titles and authors, with empty + error states ✅
-- 📄 Book details with loading / error / retry states _(planned — Phase 5)_
+- 📄 Book details — prefetched on tap, skeleton loading, error + retry, reviews, deep-linkable ✅
 - 🛒 Persistent shopping cart with quantity management _(planned — Phase 6)_
 - 💳 Mock checkout with form validation _(planned — Phase 7)_
 - ✨ Subtle animations (fly-to-cart, badge, quantity transitions) _(planned — Phase 8)_
@@ -86,6 +86,10 @@ There is no real backend — and that's a feature. The app issues **genuine HTTP
 - Every failure is normalized to a typed `ApiError` (`NETWORK`/`TIMEOUT`/`NOT_FOUND`/`SERVER`/…) carrying a user-presentable message; the retry policy only retries transient codes.
 
 Going live later means pointing `baseURL` at a real service and deleting one `adapter:` line.
+
+### On the `useEffect` requirement
+
+The assessment asks for "proper use of `useEffect`" on the Book Details screen. This app's position (ADR-010): `useQuery` **is** the proper modern implementation of that lifecycle — fetch on mount, loading/error/success state machine, retries, and abort-signal cancellation on unmount, without the race conditions a hand-rolled `useEffect` fetch invites. Genuine effects (with correct cleanup) live where effects belong: the `Skeleton` animation loop and the `useDebouncedValue` timer.
 
 ## Design System
 

@@ -1,4 +1,5 @@
 import { FlashList } from '@shopify/flash-list';
+import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useCallback } from 'react';
 import { RefreshControl, StyleSheet, View } from 'react-native';
@@ -7,6 +8,7 @@ import { BookCard } from './BookCard';
 import { BooksGridSkeleton } from './BooksGridSkeleton';
 import { BooksListFooter } from './BooksListFooter';
 import { BooksSearchBar } from './BooksSearchBar';
+import { bookDetailQuery } from '@/features/books/api';
 import { useBooksList } from '@/features/books/hooks/useBooksList';
 import { EmptyState, ErrorState, Screen } from '@/shared/components';
 import { colors, spacing } from '@/shared/theme';
@@ -14,11 +16,17 @@ import type { BookSummary } from '@/features/books/types';
 
 export function BooksListScreen() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const list = useBooksList();
 
   const openBook = useCallback(
-    (id: string) => router.push({ pathname: '/book/[id]', params: { id } }),
-    [router],
+    (id: string) => {
+      // warm the details cache so the next screen usually renders instantly;
+      // fire-and-forget — navigation never waits on it
+      void queryClient.prefetchQuery(bookDetailQuery(id));
+      router.push({ pathname: '/book/[id]', params: { id } });
+    },
+    [queryClient, router],
   );
 
   const renderItem = useCallback(

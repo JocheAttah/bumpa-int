@@ -1,5 +1,6 @@
 import { screen, userEvent, waitFor } from '@testing-library/react-native';
 
+import { booksKeys } from '@/features/books/api';
 import { BooksListScreen } from '@/features/books/components/BooksListScreen';
 import { configureMockApi } from '@/shared/services/mock-api';
 import { renderWithProviders } from '@/test/test-utils';
@@ -24,15 +25,20 @@ describe('BooksListScreen', () => {
     expect(screen.queryByTestId('books-grid-skeleton')).not.toBeOnTheScreen();
   });
 
-  it('navigates to the details route when a book is pressed', async () => {
+  it('navigates to the details route and prefetches the book on press', async () => {
     const user = userEvent.setup();
-    await renderWithProviders(<BooksListScreen />);
+    const { queryClient } = await renderWithProviders(<BooksListScreen />);
 
     await user.press(await screen.findByText('The Midnight Library'));
 
     expect(mockPush).toHaveBeenCalledWith({
       pathname: '/book/[id]',
       params: { id: 'bk-001' },
+    });
+
+    // fire-and-forget prefetch should land in the cache the details screen reads
+    await waitFor(() => {
+      expect(queryClient.getQueryData(booksKeys.detail('bk-001'))).toBeDefined();
     });
   });
 
