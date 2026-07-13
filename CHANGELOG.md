@@ -2,6 +2,21 @@
 
 All notable changes to this project are documented here, grouped by development phase. Entries follow [Conventional Commits](https://www.conventionalcommits.org/) style.
 
+## Phase 3 — API Layer (2026-07-13)
+
+### Added
+
+- **feat:** axios HTTP client with response interceptor normalizing all failures to typed `ApiError`s (`NETWORK`/`TIMEOUT`/`NOT_FOUND`/`SERVER`/`CANCELED`/`UNKNOWN`, user-presentable messages)
+- **feat:** in-repo mock backend as a custom axios adapter — deterministic 120-book catalogue (seeded PRNG), server-side pagination + search, configurable latency (200–600ms) and failure rate (8%)
+- **feat:** TanStack Query v5 wiring — `QueryClientProvider` at the root, 60s staleTime, retry policy driven by `isRetryableError` (never retries 404s)
+- **feat:** books API surface — `fetchBooks`/`fetchBook`, query-key factory, colocated `queryOptions`/`infiniteQueryOptions` definitions
+- **test:** 26 new tests — API integration through the full axios→adapter→handler stack (pagination math, search, 404 taxonomy, failure simulation, determinism) and error-mapping unit tests
+- **docs:** ADR-007 (mock backend as axios adapter), ADR-008 (server/client state split)
+
+### Dependencies
+
+- **chore:** add `axios` (HTTP semantics + interceptors + adapter seam) and `@tanstack/react-query` (server-state caching)
+
 ## Phase 2 — Design System (2026-07-12)
 
 ### Added

@@ -129,3 +129,54 @@ All money is an integer number of minor units (`1299` = $12.99) from the API lay
 
 - Mock data must be authored in cents — a one-time mental adjustment, documented on the `Price` prop.
 - Formatter instances are cached per currency because `Intl.NumberFormat` construction is expensive and `Price` renders in every list row.
+
+---
+
+## ADR-007: In-repo mock backend implemented as an axios adapter
+
+**Date:** 2026-07-13 · **Status:** Accepted
+
+### Context
+
+The assessment requires a "working React Native app using mock APIs" with realistic loading, error, retry, and pagination behavior — and it must demo reliably on a reviewer's machine.
+
+### Options considered
+
+1. **Live public API (Google Books)** — real network feel, but nondeterministic results, rate limits, no control over failures, breaks offline. A flaky demo is the worst outcome for an assessment.
+2. **MSW (Mock Service Worker)** — purpose-built, but needs a polyfill layer on React Native and adds a dependency to do what an axios adapter does natively.
+3. **Plain fake `Promise` services (`setTimeout` + resolve)** — simplest, but bypasses HTTP semantics entirely: no URLs, no status codes, no interceptors — the "API layer" would be fiction.
+4. **Custom axios adapter** — the app issues genuine requests (`GET /books?page=2&search=…` with query params, abort signals, status codes); the adapter plays the server with a route table, latency jitter, and an injectable failure rate.
+
+### Decision
+
+Option 4. The catalogue (120 books = 30 titles × 4 editions) is generated deterministically with a seeded PRNG — identical on every launch and in CI. Latency (200–600ms) and failures (8%) are configurable via `configureMockApi`; tests zero them out. Going live later = pointing `baseURL` at a real service and deleting the `adapter` line.
+
+### Tradeoffs
+
+- The adapter mimics axios error semantics (`AxiosError` codes, reject on 4xx/5xx) — ~60 lines of infrastructure that a live API wouldn't need, but it is exactly what makes error-state UX testable.
+- The 8% failure rate means a reviewer may occasionally see the error/retry UI — intentional: that UI is an assessment requirement, and TanStack Query's silent retries absorb most occurrences.
+
+---
+
+## ADR-008: TanStack Query for server state; store client state separately
+
+**Date:** 2026-07-13 · **Status:** Accepted
+
+### Context
+
+The app has two fundamentally different kinds of state: **server state** (books — owned by the backend, cacheable, refetchable, shared across screens) and **client state** (cart — owned by the device, mutated locally, persisted).
+
+### Options considered
+
+1. **One global store for everything (Zustand/Redux)** — hand-rolls caching, deduping, retries, staleness, and pagination; this is exactly the boilerplate TanStack Query eliminates.
+2. **TanStack Query for server state + Zustand for cart** — each tool does the one job it is built for.
+
+### Decision
+
+Option 2. Query config: `staleTime` 60s (book data changes rarely; avoids refetch storms on navigation), `gcTime` 5min, retry only errors flagged retryable by the HTTP layer (`NETWORK`/`TIMEOUT`/`SERVER`, never 404s) up to 2 attempts.
+
+Query definitions live in `features/books/api/queries.ts` using `queryOptions`/`infiniteQueryOptions` plus a query-key factory — screens consume definitions, never invent keys, so invalidation and prefetching stay consistent by construction.
+
+### Tradeoffs
+
+Two state libraries instead of one — justified because the alternative is reimplementing half of one library inside the other. The boundary is crisp: if the backend owns it, it's a query; if the device owns it, it's the store.

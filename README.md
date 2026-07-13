@@ -64,13 +64,26 @@ src/
 
 ## Tech Stack
 
-| Dependency          | Why                                                                     |
-| ------------------- | ----------------------------------------------------------------------- |
-| Expo SDK 57         | Managed workflow, OTA-ready, best-in-class RN DX                        |
-| TypeScript (strict) | Catch errors at compile time; `noUncheckedIndexedAccess` for safer data |
-| Expo Router         | File-based, typed routes; deep linking for free                         |
+| Dependency          | Why                                                                                            |
+| ------------------- | ---------------------------------------------------------------------------------------------- |
+| Expo SDK 57         | Managed workflow, OTA-ready, best-in-class RN DX                                               |
+| TypeScript (strict) | Catch errors at compile time; `noUncheckedIndexedAccess` for safer data                        |
+| Expo Router         | File-based, typed routes; deep linking for free                                                |
+| axios               | Interceptors for error normalization + the adapter seam that powers the mock backend (ADR-007) |
+| TanStack Query v5   | Server-state caching, request deduping, retries, infinite pagination (ADR-008)                 |
 
 _(This table grows as phases add dependencies — every addition is justified here and in DECISIONS.md.)_
+
+## API Layer
+
+There is no real backend — and that's a feature. The app issues **genuine HTTP requests** through axios (`GET /books?page=2&search=…` with query params, abort signals, status codes); a custom **axios adapter plays the server**:
+
+- Deterministic catalogue of **120 books** (30 titles × 4 editions) generated with a seeded PRNG — identical on every launch, in every test, offline.
+- Server-side **pagination** and **search** in the route handlers.
+- Simulated **latency** (200–600ms) and an **8% failure rate** so loading, error, and retry states are real, demonstrable UX — not dead code. Tests zero both via `configureMockApi`.
+- Every failure is normalized to a typed `ApiError` (`NETWORK`/`TIMEOUT`/`NOT_FOUND`/`SERVER`/…) carrying a user-presentable message; the retry policy only retries transient codes.
+
+Going live later means pointing `baseURL` at a real service and deleting one `adapter:` line.
 
 ## Design System
 
