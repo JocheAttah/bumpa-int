@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { useCartStore } from '@/features/cart/store';
 import { Text } from '@/shared/components';
@@ -36,9 +37,12 @@ export function QuantityStepper({ bookId, quantity, bookTitle }: QuantityStepper
         <Ionicons name="remove" size={18} color={atMinimum ? colors.textMuted : colors.primary} />
       </Pressable>
 
-      <Text variant="body" style={styles.quantity} accessibilityLabel={`Quantity: ${quantity}`}>
-        {quantity}
-      </Text>
+      {/* key remount runs the entering transition on every quantity change */}
+      <Animated.View key={quantity} entering={FadeInDown.duration(150)}>
+        <Text variant="body" style={styles.quantity} accessibilityLabel={`Quantity: ${quantity}`}>
+          {quantity}
+        </Text>
+      </Animated.View>
 
       <Pressable
         accessibilityRole="button"

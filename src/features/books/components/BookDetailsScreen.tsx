@@ -1,13 +1,16 @@
 import { Image } from 'expo-image';
 import { Stack } from 'expo-router';
+import { useCallback, useRef } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { BookDetailsSkeleton } from './BookDetailsSkeleton';
 import { ReviewsSection } from './ReviewsSection';
 import { useBookDetails } from '@/features/books/hooks/useBookDetails';
 import { AddToCartControl } from '@/features/cart';
+import { useFlyToCart } from '@/features/cart/animations/FlyToCartProvider';
 import { ErrorState, Price, Screen, Text } from '@/shared/components';
 import { colors, radius, spacing } from '@/shared/theme';
+import { measureViewInWindow } from '@/shared/utils/layout';
 
 interface BookDetailsScreenProps {
   id: string;
@@ -15,6 +18,16 @@ interface BookDetailsScreenProps {
 
 export function BookDetailsScreen({ id }: BookDetailsScreenProps) {
   const query = useBookDetails(id);
+  const { fly } = useFlyToCart();
+  const coverRef = useRef<View>(null);
+  const coverUrl = query.data?.coverUrl;
+
+  const handleAdded = useCallback(() => {
+    if (!coverUrl) return;
+    void measureViewInWindow(coverRef).then((rect) => {
+      if (rect) fly(coverUrl, rect);
+    });
+  }, [coverUrl, fly]);
 
   if (query.isPending) {
     return (
@@ -44,14 +57,16 @@ export function BookDetailsScreen({ id }: BookDetailsScreenProps) {
     <Screen padded={false}>
       <Stack.Screen options={{ title: book.title }} />
       <ScrollView contentContainerStyle={styles.content}>
-        <Image
-          source={{ uri: book.coverUrl }}
-          style={styles.cover}
-          contentFit="cover"
-          transition={200}
-          accessibilityIgnoresInvertColors
-          accessibilityLabel={`Cover of ${book.title}`}
-        />
+        <View ref={coverRef} collapsable={false} style={styles.coverWrap}>
+          <Image
+            source={{ uri: book.coverUrl }}
+            style={styles.cover}
+            contentFit="cover"
+            transition={200}
+            accessibilityIgnoresInvertColors
+            accessibilityLabel={`Cover of ${book.title}`}
+          />
+        </View>
         <View style={styles.headerBlock}>
           <Text variant="heading" style={styles.centered}>
             {book.title}
@@ -73,7 +88,7 @@ export function BookDetailsScreen({ id }: BookDetailsScreenProps) {
         </View>
 
         <View style={styles.addToCart}>
-          <AddToCartControl book={book} disabled={!book.inStock} />
+          <AddToCartControl book={book} disabled={!book.inStock} onAdded={handleAdded} />
         </View>
 
         <Text style={styles.description}>{book.description}</Text>
@@ -106,11 +121,13 @@ const styles = StyleSheet.create({
     padding: spacing.xl,
     paddingBottom: spacing.xxxl,
   },
+  coverWrap: {
+    alignSelf: 'center',
+  },
   cover: {
     width: 180,
     aspectRatio: 2 / 3,
     borderRadius: radius.md,
-    alignSelf: 'center',
     backgroundColor: colors.skeleton,
   },
   headerBlock: {

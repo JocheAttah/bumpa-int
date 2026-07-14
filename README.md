@@ -11,7 +11,7 @@ A production-quality mobile bookstore app built with Expo and React Native. Cust
 - 📄 Book details — prefetched on tap, skeleton loading, error + retry, reviews, deep-linkable ✅
 - 🛒 Persistent cart — quantity stepper, line totals, live header badge, survives restarts ✅
 - 💳 Checkout — validated form (Luhn, expiry, email), mock payment with success + decline flows ✅
-- ✨ Subtle animations (fly-to-cart, badge, quantity transitions) _(planned — Phase 8)_
+- ✨ Animations — cover flies into the cart, badge pop, quantity transitions, cart rows glide on removal ✅
 
 ## Getting Started
 
@@ -64,19 +64,20 @@ src/
 
 ## Tech Stack
 
-| Dependency          | Why                                                                                                         |
-| ------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Expo SDK 57         | Managed workflow, OTA-ready, best-in-class RN DX                                                            |
-| TypeScript (strict) | Catch errors at compile time; `noUncheckedIndexedAccess` for safer data                                     |
-| Expo Router         | File-based, typed routes; deep linking for free                                                             |
-| axios               | Interceptors for error normalization + the adapter seam that powers the mock backend (ADR-007)              |
-| TanStack Query v5   | Server-state caching, request deduping, retries, infinite pagination (ADR-008)                              |
-| @shopify/flash-list | Cell recycling instead of unmount/remount — built for large image-heavy lists (ADR-009)                     |
-| expo-image          | Memory+disk caching, blurhash placeholders, `recyclingKey` for recycled cells (ADR-009)                     |
-| zustand             | Client-state store for the cart — minimal API, selector-based subscriptions (ADR-008, ADR-011)              |
-| react-native-mmkv   | Fast synchronous persistence in dev builds; auto-falls back to AsyncStorage in Expo Go (ADR-011)            |
-| @expo/vector-icons  | Cart / trash / stepper iconography; bundled with Expo Go                                                    |
-| react-hook-form     | Uncontrolled-input form state (no re-render per keystroke); validation via pure, tested functions (ADR-012) |
+| Dependency              | Why                                                                                                         |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Expo SDK 57             | Managed workflow, OTA-ready, best-in-class RN DX                                                            |
+| TypeScript (strict)     | Catch errors at compile time; `noUncheckedIndexedAccess` for safer data                                     |
+| Expo Router             | File-based, typed routes; deep linking for free                                                             |
+| axios                   | Interceptors for error normalization + the adapter seam that powers the mock backend (ADR-007)              |
+| TanStack Query v5       | Server-state caching, request deduping, retries, infinite pagination (ADR-008)                              |
+| @shopify/flash-list     | Cell recycling instead of unmount/remount — built for large image-heavy lists (ADR-009)                     |
+| expo-image              | Memory+disk caching, blurhash placeholders, `recyclingKey` for recycled cells (ADR-009)                     |
+| zustand                 | Client-state store for the cart — minimal API, selector-based subscriptions (ADR-008, ADR-011)              |
+| react-native-mmkv       | Fast synchronous persistence in dev builds; auto-falls back to AsyncStorage in Expo Go (ADR-011)            |
+| @expo/vector-icons      | Cart / trash / stepper iconography; bundled with Expo Go                                                    |
+| react-hook-form         | Uncontrolled-input form state (no re-render per keystroke); validation via pure, tested functions (ADR-012) |
+| react-native-reanimated | UI-thread animations: fly-to-cart overlay, badge spring, layout transitions (ADR-013)                       |
 
 _(This table grows as phases add dependencies — every addition is justified here and in DECISIONS.md.)_
 

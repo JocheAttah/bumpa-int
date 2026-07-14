@@ -7,6 +7,9 @@ module.exports = {
     '^@/(.*)$': '<rootDir>/src/$1',
   },
   setupFiles: ['<rootDir>/jest.setup.js'],
+  // official react-native-worklets resolver: routes worklets imports to their
+  // non-native implementations so Reanimated v4 runs under Jest
+  resolver: 'react-native-worklets/jest/resolver.js',
   collectCoverageFrom: [
     'src/**/*.{ts,tsx}',
     '!src/**/*.d.ts',

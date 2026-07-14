@@ -9,13 +9,15 @@ import type { BookSummary } from '@/features/books/types';
 interface AddToCartControlProps {
   book: BookSummary;
   disabled?: boolean;
+  /** Fired after the item lands in the store — hosts hook decorative effects here (e.g. fly-to-cart). */
+  onAdded?: () => void;
 }
 
 /**
  * "Add to cart" morphs into a quantity stepper once the book is in the cart —
  * the button state itself tells the user what's already in their basket.
  */
-export function AddToCartControl({ book, disabled = false }: AddToCartControlProps) {
+export function AddToCartControl({ book, disabled = false, onAdded }: AddToCartControlProps) {
   const quantity = useCartStore(selectQuantityById(book.id));
   const addItem = useCartStore((state) => state.addItem);
 
@@ -23,7 +25,10 @@ export function AddToCartControl({ book, disabled = false }: AddToCartControlPro
     return (
       <Button
         label={disabled ? 'Out of stock' : 'Add to cart'}
-        onPress={() => addItem(book)}
+        onPress={() => {
+          addItem(book);
+          onAdded?.();
+        }}
         disabled={disabled}
       />
     );

@@ -296,3 +296,36 @@ Supporting decisions:
 ### Tradeoffs
 
 Five `rules` objects inline in the form instead of one schema — acceptable at this size, and the domain logic already lives in one named, tested module.
+
+---
+
+## ADR-013: Animation architecture — Reanimated 4, decorative and never load-bearing
+
+**Date:** 2026-07-14 · **Status:** Accepted
+
+### Context
+
+The assessment explicitly requires a fly-to-cart animation and values subtle, polished motion. The app already uses core `Animated` for the passive skeleton pulse (ADR-005 territory); interactive, gesture-grade motion needs Reanimated.
+
+### Options considered
+
+1. **Core `Animated` everywhere** — fine for opacity loops, but layout transitions, springs driven by state changes, and UI-thread interpolation across screens get clumsy fast.
+2. **Reanimated 4 (+ worklets)** — UI-thread animations, layout transitions (`itemLayoutAnimation`), entering/exiting primitives; ships inside Expo Go, so no dev-build requirement.
+
+### Decision
+
+Reanimated 4 for the four interactive animations; core `Animated` stays in `Skeleton` (a passive loop doesn't justify migration).
+
+- **Fly-to-cart**: a `FlyToCartProvider` renders an overlay portal above the navigator. The details screen measures its cover (`measureInWindow`) and launches; `CartButton` registers a _lazy_ target measurer so the destination is measured fresh at flight time (header positions differ per screen). Center-to-center interpolation with scale 1→0.12 and a late fade.
+- **Badge pop**: spring sequence (1 → 1.35 → 1) keyed off item-count changes, skipping first mount.
+- **Quantity transition**: `key`-remount + `FadeInDown` on the stepper digit.
+- **Cart list settling**: `Animated.FlatList` with `itemLayoutAnimation` so remaining rows glide up on removal.
+- Screen transitions stay native-stack defaults — the platform's own motion is the polished choice.
+
+**Load-bearing rule:** animations are decorative. `addItem` fires immediately; the flight is fire-and-forget and silently skips if no cart button is on screen (context default is a no-op, so components need no provider in tests). State never waits for motion.
+
+### Tradeoffs
+
+- Two animation systems coexist (core `Animated` in Skeleton, Reanimated elsewhere) — accepted; each is the smallest tool for its job, and the seam is one component.
+- Jest runs the real Reanimated via `react-native-worklets/jest/resolver.js` (routes worklets imports to non-native implementations) rather than the mock — the mock still transitively initialized the native TurboModule under v4.
+- Multiple `CartButton` instances exist (one per stacked header); the most recently mounted registers as target. Back-navigation can momentarily leave no target — the flight silently skips, which is acceptable for a flourish.

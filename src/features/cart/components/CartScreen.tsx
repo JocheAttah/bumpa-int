@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
-import { FlatList, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
+import Animated, { LinearTransition } from 'react-native-reanimated';
 
 import { CartItemRow } from './CartItemRow';
 import { CartSummary } from './CartSummary';
@@ -27,11 +28,13 @@ export function CartScreen() {
 
   return (
     <Screen padded={false}>
-      <FlatList
+      <Animated.FlatList
         data={items}
         keyExtractor={(item: CartItem) => item.book.id}
         renderItem={({ item }) => <CartItemRow item={item} />}
         contentContainerStyle={styles.list}
+        // remaining rows glide up when one is removed
+        itemLayoutAnimation={LinearTransition.springify().damping(18)}
       />
       <CartSummary />
     </Screen>

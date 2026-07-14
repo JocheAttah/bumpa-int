@@ -2,6 +2,21 @@
 
 All notable changes to this project are documented here, grouped by development phase. Entries follow [Conventional Commits](https://www.conventionalcommits.org/) style.
 
+## Phase 8 — Animations (2026-07-14)
+
+### Added
+
+- **feat:** fly-to-cart — book cover flies from the details screen into the header cart button (overlay portal, `measureInWindow` source + lazily-measured target, scale/fade interpolation); purely decorative, never gates state
+- **feat:** cart badge pop — spring sequence on item-count change
+- **feat:** quantity digit transition (`FadeInDown` on change) in the stepper
+- **feat:** cart rows glide up on removal (`Animated.FlatList` + `itemLayoutAnimation`)
+- **test:** Jest runs real Reanimated via the official `react-native-worklets/jest/resolver.js` (v4's mock still initializes the native module); all 113 tests green
+- **docs:** ADR-013 (animation architecture: decorative, UI-thread, no-op without provider)
+
+### Dependencies
+
+- **chore:** add `react-native-reanimated` 4.5 + `react-native-worklets` (bundled in Expo Go; babel-preset-expo auto-configures the plugin)
+
 ## Phase 7 — Checkout (2026-07-13)
 
 ### Added
