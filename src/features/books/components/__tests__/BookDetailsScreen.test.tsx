@@ -41,6 +41,17 @@ describe('BookDetailsScreen', () => {
     expect(await screen.findByText('The Midnight Library')).toBeOnTheScreen();
   });
 
+  it('adds the book to the cart from the details screen', async () => {
+    const user = userEvent.setup();
+    await renderWithProviders(<BookDetailsScreen id="bk-001" />);
+    await screen.findByText('The Midnight Library');
+
+    await user.press(screen.getByRole('button', { name: 'Add to cart' }));
+
+    // control morphs into the stepper; fly-to-cart is a silent no-op here (no provider)
+    expect(await screen.findByText('In cart')).toBeOnTheScreen();
+  });
+
   it('shows a not-found message for an unknown book id', async () => {
     await renderWithProviders(<BookDetailsScreen id="bk-999" />);
 

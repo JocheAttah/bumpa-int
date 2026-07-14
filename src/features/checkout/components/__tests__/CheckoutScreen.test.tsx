@@ -59,6 +59,9 @@ describe('CheckoutScreen', () => {
 
     expect(await screen.findByText('Name is required')).toBeOnTheScreen();
     expect(screen.getByText('Enter a valid card number')).toBeOnTheScreen();
+    expect(screen.getByText('Email is required')).toBeOnTheScreen();
+    expect(screen.getByText('Expiry is required')).toBeOnTheScreen();
+    expect(screen.getByText('CVC is required')).toBeOnTheScreen();
     // still on the form — nothing was submitted, cart untouched
     expect(screen.queryByTestId('order-confirmation')).not.toBeOnTheScreen();
     expect(useCartStore.getState().items).toHaveLength(2);

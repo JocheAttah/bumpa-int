@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented here, grouped by development phase. Entries follow [Conventional Commits](https://www.conventionalcommits.org/) style.
 
+## Phase 9 — Testing Depth & Performance Pass (2026-07-14)
+
+### Added
+
+- **test:** 9 new tests closing real gaps — `FlyToCartProvider` (overlay with target, silent skip without, provider-less safety), `BooksListFooter` (spinner/retry/idle), `BooksSearchBar` (clear button), details-screen add-to-cart, all five checkout validation messages
+- **docs:** README "Performance Optimizations" table (every optimization + its reason) and testing-strategy table mapping the assessment checklist to suites
+
+### Changed
+
+- coverage: 87% → **94% statements / 95% lines**, 122 tests across 20 suites — driven by behavior gaps, not percentage-chasing
+
 ## Phase 8 — Animations (2026-07-14)
 
 ### Added

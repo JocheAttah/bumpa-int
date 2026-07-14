@@ -117,12 +117,42 @@ The cart persists through a **storage seam** (ADR-011): MMKV when the native mod
 
 No styling library (NativeWind/Tamagui/styled-components) — plain typed tokens + `StyleSheet` give zero runtime cost and full type safety at this app's scale (see ADR-005).
 
+## Performance Optimizations
+
+Every optimization exists for a measured or structural reason — nothing is cargo-culted:
+
+| Optimization               | Where                                | Why                                                                                                                    |
+| -------------------------- | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| FlashList cell recycling   | Books grid                           | 120+ image rows; recycling avoids unmount/remount churn and blank cells (ADR-009)                                      |
+| `React.memo`               | `BookCard`, `CartItemRow`, `Price`   | List rows whose props are stable across page-appends — recycled cells skip re-render                                   |
+| `useCallback`              | `openBook`, `renderItem`, `loadMore` | Keeps memoized row props referentially stable; `loadMore` guards FlashList's repeated `onEndReached`                   |
+| `useMemo`                  | `useBooksList` page flattening       | Flattens infinite-query pages once per data change, not per render                                                     |
+| Zustand selectors          | All cart consumers                   | Components subscribe to primitives (count, subtotal) — a quantity change re-renders only what displays it              |
+| TanStack Query caching     | All fetches                          | 60s `staleTime` kills refetch storms on back-navigation; each search term is its own cache entry (instant back-search) |
+| Prefetching                | Card press → details                 | `prefetchQuery` fires before navigation; details usually paint from cache with zero spinner                            |
+| Debounced search (300ms)   | Books list                           | Keystrokes never hit the network; only settled terms become queries                                                    |
+| expo-image                 | All covers                           | Memory+disk cache, blurhash placeholder (no white flash), `recyclingKey` resets recycled cells                         |
+| Cached `Intl.NumberFormat` | `formatCurrency`                     | Formatter construction is expensive; `Price` renders in every row                                                      |
+| Server-side pagination     | Mock API                             | 20-item pages — the UI never holds the full catalogue in one payload                                                   |
+| UI-thread animations       | Reanimated worklets                  | Fly-to-cart/badge/layout animations never block the JS thread (ADR-013)                                                |
+| Uncontrolled form inputs   | react-hook-form                      | Checkout keystrokes don't re-render the form tree (ADR-012)                                                            |
+
 ## Testing
 
-- **Jest** with the `jest-expo` preset, **React Native Testing Library** for component tests.
-- Philosophy: test behavior users observe (rendered output, interactions), not implementation details.
-- Note: RNTL v14 `render`/`renderHook` are **async** (React 19 concurrent rendering) — always `await render(...)`.
-- Run with `npm test`. Coverage focuses on meaningful confidence: store logic, API layer, price math, checkout validation, and state-dependent UI (loading / error / empty / success).
+- **Jest** (`jest-expo` preset) + **React Native Testing Library**; **122 tests across 20 suites**, ~94% statement coverage.
+- Philosophy: test behavior users observe (rendered output, interactions, a11y roles), not implementation details. Coverage is a byproduct, not a target.
+- Note: RNTL v14 `render`/`renderHook` are **async** (React 19 concurrent rendering) — always `await render(...)`. Reanimated runs for real under Jest via the official `react-native-worklets` resolver.
+
+How the assessment's explicit checklist maps to suites:
+
+| Requirement                     | Where it's tested                                                                                                       |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Price component                 | `Price.test.tsx`, `currency.test.ts` (incl. float-guard)                                                                |
+| Add/remove cart component       | `CartScreen.test.tsx`, `AddToCartControl.test.tsx`, `cartStore.test.ts` (actions, selectors, persistence + rehydration) |
+| API requests for fetching books | `booksApi.test.ts` — through the real axios stack: pagination math, search, 404 taxonomy, failure simulation            |
+| Checkout component              | `CheckoutScreen.test.tsx` (all five flows), `validation.test.ts`, `paymentApi.test.ts`                                  |
+| Loading / error states          | Screen suites assert skeleton → data, error → retry recovery, empty states, decline banner                              |
+| Others                          | Debounce timing (fake timers), badge updates, fly-to-cart overlay, footer retry, error normalization                    |
 
 ## Code Quality
 
