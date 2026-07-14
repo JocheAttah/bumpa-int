@@ -5,3 +5,4 @@ export { Skeleton } from './Skeleton';
 export { Price } from './Price';
 export { ErrorState } from './ErrorState';
 export { EmptyState } from './EmptyState';
+export { ErrorBoundary } from './ErrorBoundary';

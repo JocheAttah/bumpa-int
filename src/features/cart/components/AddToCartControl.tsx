@@ -3,7 +3,9 @@ import { StyleSheet, View } from 'react-native';
 import { QuantityStepper } from './QuantityStepper';
 import { selectQuantityById, useCartStore } from '@/features/cart/store';
 import { Button, Text } from '@/shared/components';
+import { analytics } from '@/shared/services/analytics';
 import { spacing } from '@/shared/theme';
+import { lightImpact } from '@/shared/utils/haptics';
 import type { BookSummary } from '@/features/books/types';
 
 interface AddToCartControlProps {
@@ -27,6 +29,8 @@ export function AddToCartControl({ book, disabled = false, onAdded }: AddToCartC
         label={disabled ? 'Out of stock' : 'Add to cart'}
         onPress={() => {
           addItem(book);
+          lightImpact();
+          analytics.track({ name: 'added_to_cart', bookId: book.id });
           onAdded?.();
         }}
         disabled={disabled}

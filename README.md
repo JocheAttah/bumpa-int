@@ -12,6 +12,7 @@ A production-quality mobile bookstore app built with Expo and React Native. Cust
 - 🛒 Persistent cart — quantity stepper, line totals, live header badge, survives restarts ✅
 - 💳 Checkout — validated form (Luhn, expiry, email), mock payment with success + decline flows ✅
 - ✨ Animations — cover flies into the cart, badge pop, quantity transitions, cart rows glide on removal ✅
+- 🛡️ Production touches — error boundary with recovery, haptic feedback, reduced-motion support, typed analytics seam ✅
 
 ## Getting Started
 

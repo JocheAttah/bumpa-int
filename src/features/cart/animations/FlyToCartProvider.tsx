@@ -6,6 +6,7 @@ import Animated, {
   interpolate,
   runOnJS,
   useAnimatedStyle,
+  useReducedMotion,
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
@@ -49,19 +50,25 @@ export function FlyToCartProvider({ children }: { children: React.ReactNode }) {
   const targetMeasurer = useRef<(() => Promise<Rect | null>) | null>(null);
   const [flight, setFlight] = useState<Flight | null>(null);
   const flightId = useRef(0);
+  // a11y: users who ask the OS for less motion get none — the badge still confirms the add
+  const reducedMotion = useReducedMotion();
 
   const registerTarget = useCallback((measure: (() => Promise<Rect | null>) | null) => {
     targetMeasurer.current = measure;
   }, []);
 
-  const fly = useCallback((imageUri: string, from: Rect) => {
-    void (async () => {
-      const to = await targetMeasurer.current?.();
-      if (!to) return; // no cart button on screen — silently skip the flourish
-      flightId.current += 1;
-      setFlight({ id: flightId.current, imageUri, from, to });
-    })();
-  }, []);
+  const fly = useCallback(
+    (imageUri: string, from: Rect) => {
+      if (reducedMotion) return;
+      void (async () => {
+        const to = await targetMeasurer.current?.();
+        if (!to) return; // no cart button on screen — silently skip the flourish
+        flightId.current += 1;
+        setFlight({ id: flightId.current, imageUri, from, to });
+      })();
+    },
+    [reducedMotion],
+  );
 
   const value = useMemo(() => ({ fly, registerTarget }), [fly, registerTarget]);
 

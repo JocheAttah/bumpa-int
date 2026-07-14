@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented here, grouped by development phase. Entries follow [Conventional Commits](https://www.conventionalcommits.org/) style.
 
+## Phase 10 — Production Hardening (2026-07-14)
+
+### Added
+
+- **feat:** root `ErrorBoundary` — friendly recovery screen with reset instead of a white screen; crash-reporting seam
+- **feat:** haptic feedback — light impact on add-to-cart, success notification on payment (no-op on web, failure-proof)
+- **feat:** reduced-motion accessibility — fly-to-cart respects the OS setting; badge still confirms the add
+- **feat:** analytics seam — typed domain events (`book_viewed`, `added_to_cart`, `checkout_started`, `order_completed`) to a swappable transport; broken transports can never crash the app
+- **test:** 5 new tests — analytics delivery + failure isolation, error boundary catch/recover/reset
+- **docs:** ADR-014 (what was built and, importantly, what was rejected and why)
+
 ## Phase 9 — Testing Depth & Performance Pass (2026-07-14)
 
 ### Added

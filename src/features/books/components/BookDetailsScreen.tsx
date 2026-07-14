@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { Stack } from 'expo-router';
-import { useCallback, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { BookDetailsSkeleton } from './BookDetailsSkeleton';
@@ -9,6 +9,7 @@ import { useBookDetails } from '@/features/books/hooks/useBookDetails';
 import { AddToCartControl } from '@/features/cart';
 import { useFlyToCart } from '@/features/cart/animations/FlyToCartProvider';
 import { ErrorState, Price, Screen, Text } from '@/shared/components';
+import { analytics } from '@/shared/services/analytics';
 import { colors, radius, spacing } from '@/shared/theme';
 import { measureViewInWindow } from '@/shared/utils/layout';
 
@@ -21,6 +22,14 @@ export function BookDetailsScreen({ id }: BookDetailsScreenProps) {
   const { fly } = useFlyToCart();
   const coverRef = useRef<View>(null);
   const coverUrl = query.data?.coverUrl;
+
+  // effect = synchronizing with an external system (analytics), the textbook use
+  const loadedBookId = query.data?.id;
+  useEffect(() => {
+    if (loadedBookId) {
+      analytics.track({ name: 'book_viewed', bookId: loadedBookId });
+    }
+  }, [loadedBookId]);
 
   const handleAdded = useCallback(() => {
     if (!coverUrl) return;

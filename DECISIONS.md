@@ -329,3 +329,28 @@ Reanimated 4 for the four interactive animations; core `Animated` stays in `Skel
 - Two animation systems coexist (core `Animated` in Skeleton, Reanimated elsewhere) — accepted; each is the smallest tool for its job, and the seam is one component.
 - Jest runs the real Reanimated via `react-native-worklets/jest/resolver.js` (routes worklets imports to non-native implementations) rather than the mock — the mock still transitively initialized the native TurboModule under v4.
 - Multiple `CartButton` instances exist (one per stacked header); the most recently mounted registers as target. Back-navigation can momentarily leave no target — the flight silently skips, which is acceptable for a flourish.
+
+---
+
+## ADR-014: Production-hardening extras — error boundary, haptics, reduced motion, analytics seam
+
+**Date:** 2026-07-14 · **Status:** Accepted
+
+### Context
+
+Assessment requirements were complete after Phase 8; the brief invites a small number of high-impact, low-complexity enhancements that demonstrate judgment rather than feature count.
+
+### Decision
+
+Four were built; three were deliberately rejected:
+
+- **Root `ErrorBoundary`** — a render error anywhere shows a recovery screen ("Your cart is safe" — true, it's persisted) with a working reset, instead of a white screen. Includes the crash-reporting seam.
+- **Haptics** (`expo-haptics`) — light impact on add-to-cart, success notification on payment; fire-and-forget, no-op on web, wrapped so a failed buzz can never surface as an error.
+- **Reduced motion** — `useReducedMotion` gates the fly-to-cart flight entirely; the badge still confirms the add. Motion respect is accessibility, not decoration.
+- **Analytics seam** — screens emit strongly-typed domain events (`book_viewed`, `added_to_cart`, `checkout_started`, `order_completed`) to a swappable transport (dev transport logs to Metro). `track` is wrapped so a broken transport can never crash the app. Also gives `useEffect` its textbook use: synchronizing with an external system on data arrival.
+
+**Rejected:** network-status banner (the mock API is on-device — an offline banner would be demo theater), toast system (redundant with the button-morph + badge feedback), dark mode (real value, wrong scope for 3 days; the token architecture keeps it cheap later — see TODO).
+
+### Tradeoffs
+
+Four small cross-cutting touchpoints added to feature code (one line each at add/checkout/success/view). Accepted: they are exactly the seams a production app needs on day one.
